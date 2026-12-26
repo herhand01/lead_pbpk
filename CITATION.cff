@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "Reproducible R Implementation of Dual-Model Lead PBPK Reconstruction, CBLI Comparison, and Reverse Dosimetry"
+message: "If you use this software, please cite the accompanying Environmental Health Perspectives article and this Zenodo release."
+type: software
+version: "1.0.0"
+date-released: "2026-12-26"
+authors:
+  - family-names: "Won"
+    given-names: "Yong Lim"
+    affiliation: "Occupational Safety and Health Research Institute, Korea Occupational Safety and Health Agency"
+    email: "herhand@gmail.com"
+  - family-names: "Lee"
+    given-names: "Hwayean"
+    affiliation: "Occupational Safety and Health Research Institute, Korea Occupational Safety and Health Agency"
+license: "MIT"
+keywords:
+  - "lead"
+  - "PBPK"
+  - "reverse dosimetry"
+  - "bone lead"
+  - "urinary NAG"
+  - "benchmark dose"
+  - "CBLI"

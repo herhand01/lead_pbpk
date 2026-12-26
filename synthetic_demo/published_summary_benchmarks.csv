@@ -1,0 +1,22 @@
+model,metric,value,unit,table_ref
+Leggett+,Reconstructed bone Pb GM (GSD),1.82 (1.99),ug/g,Table 1
+O'Flaherty/Sweeney,Reconstructed bone Pb GM (GSD),10.09 (1.98),ug/g,Table 1
+Leggett 1993,Reconstructed bone Pb GM (GSD),4.561 (1.93),ug/g,Table 1
+Leggett+,Fitted daily lead intake GM (GSD),18.08 (2.24),ug/day,Table 1
+O'Flaherty/Sweeney,Fitted daily lead intake GM (GSD),21.67 (2.29),ug/day,Table 1
+Leggett+,Within-workplace urinary NAG beta (WCB p),+0.245 (0.0015),SD/IQR,Table 2
+O'Flaherty/Sweeney,Within-workplace urinary NAG beta (WCB p),+0.250 (0.0080),SD/IQR,Table 2
+Leggett 1993,Within-workplace urinary NAG beta (WCB p),+0.285 (0.0025),SD/IQR,Table 2
+CBLI_career,Within-workplace urinary NAG beta (WCB p),+0.203 (0.0335),SD/IQR,Table 3A
+Leggett+,1-residual-SD BMD / BMDL / BMDU,5.292 / 3.508 / 8.728,ug/g,Table 3B
+O'Flaherty/Sweeney,1-residual-SD BMD / BMDL / BMDU,30.786 / 20.453 / 49.116,ug/g,Table 3B
+Leggett 1993,1-residual-SD BMD / BMDL / BMDU,11.613 / 7.759 / 18.197,ug/g,Table 3B
+Leggett+,35-y steady-state equivalent BPb (ages 25-60),13.37,ug/dL,Table 3B
+O'Flaherty/Sweeney,35-y steady-state equivalent BPb (ages 25-60),14.96,ug/dL,Table 3B
+Leggett 1993,35-y steady-state equivalent BPb (ages 25-60),11.01,ug/dL,Table 3B
+Leggett+,45-y OSHA steady-state equivalent BPb (ages 20-65),11.63,ug/dL,Table 3B
+O'Flaherty/Sweeney,45-y OSHA steady-state equivalent BPb (ages 20-65),14.34,ug/dL,Table 3B
+Leggett 1993,45-y OSHA steady-state equivalent BPb (ages 20-65),10.03,ug/dL,Table 3B
+CBLI_career,Model-free linear 35-y equivalent BPb (409.0/35),11.69,ug/dL,Table 3B
+All 3 PBPK models,Fixed 1-SD sensitivity envelope (22 scenarios),11.0-17.6,ug/dL,Table 3B / S4B
+All 7 BMR conventions,35-y normative BMR spectrum,1.2-20.6,ug/dL,Table 3B / S4D
