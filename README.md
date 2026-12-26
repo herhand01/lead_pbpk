@@ -3,7 +3,7 @@
 Reproducible R implementation accompanying the manuscript:
 
 > **Reconstructed Skeletal Lead Burden, Urinary *N*-Acetyl-β-D-Glucosaminidase, and Model-Derived Candidate Blood Lead Levels in South Korean Lead Workers: An Observational Study Using Two Published Physiologically Based Pharmacokinetic Models**  
-> Yong Lim Won* and Hwayean Lee  
+> Yong Lim Won* and Hwa-Yeon Lee  
 > Occupational Safety and Health Research Institute (OSHRI), Korea Occupational Safety and Health Agency (KOSHA), Ulsan, Republic of Korea  
 > *Correspondence: herhand@gmail.com | IRB: OSHRI-260311-BR-08-01 | Project No.: 2026-OSHRI-1007
 
