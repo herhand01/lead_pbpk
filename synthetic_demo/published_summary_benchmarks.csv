@@ -1,22 +1,40 @@
 model,metric,value,unit,table_ref
-Leggett+,Reconstructed bone Pb GM (GSD),1.82 (1.99),ug/g,Table 1
-O'Flaherty/Sweeney,Reconstructed bone Pb GM (GSD),10.09 (1.98),ug/g,Table 1
-Leggett 1993,Reconstructed bone Pb GM (GSD),4.561 (1.93),ug/g,Table 1
-Leggett+,Fitted daily lead intake GM (GSD),18.08 (2.24),ug/day,Table 1
-O'Flaherty/Sweeney,Fitted daily lead intake GM (GSD),21.67 (2.29),ug/day,Table 1
-Leggett+,Within-workplace urinary NAG beta (WCB p),+0.245 (0.0015),SD/IQR,Table 2
-O'Flaherty/Sweeney,Within-workplace urinary NAG beta (WCB p),+0.250 (0.0080),SD/IQR,Table 2
-Leggett 1993,Within-workplace urinary NAG beta (WCB p),+0.285 (0.0025),SD/IQR,Table 2
-CBLI_career,Within-workplace urinary NAG beta (WCB p),+0.203 (0.0335),SD/IQR,Table 3A
-Leggett+,1-residual-SD BMD / BMDL / BMDU,5.292 / 3.508 / 8.728,ug/g,Table 3B
-O'Flaherty/Sweeney,1-residual-SD BMD / BMDL / BMDU,30.786 / 20.453 / 49.116,ug/g,Table 3B
-Leggett 1993,1-residual-SD BMD / BMDL / BMDU,11.613 / 7.759 / 18.197,ug/g,Table 3B
-Leggett+,35-y steady-state equivalent BPb (ages 25-60),13.37,ug/dL,Table 3B
-O'Flaherty/Sweeney,35-y steady-state equivalent BPb (ages 25-60),14.96,ug/dL,Table 3B
-Leggett 1993,35-y steady-state equivalent BPb (ages 25-60),11.01,ug/dL,Table 3B
-Leggett+,45-y OSHA steady-state equivalent BPb (ages 20-65),11.63,ug/dL,Table 3B
-O'Flaherty/Sweeney,45-y OSHA steady-state equivalent BPb (ages 20-65),14.34,ug/dL,Table 3B
-Leggett 1993,45-y OSHA steady-state equivalent BPb (ages 20-65),10.03,ug/dL,Table 3B
-CBLI_career,Model-free linear 35-y equivalent BPb (409.0/35),11.69,ug/dL,Table 3B
-All 3 PBPK models,Fixed 1-SD sensitivity envelope (22 scenarios),11.0-17.6,ug/dL,Table 3B / S4B
-All 7 BMR conventions,35-y normative BMR spectrum,1.2-20.6,ug/dL,Table 3B / S4D
+Leggett+,20-y equilibrium background intake (1.5 ug/dL),1.663,ug/day,Table S6A
+O'Flaherty/Sweeney,20-y equilibrium background intake (1.5 ug/dL),1.968,ug/day,Table S6A
+Leggett 1993,20-y equilibrium background intake (1.5 ug/dL),2.920,ug/day,Table S6A
+Leggett+,Modeled bone Pb GM (GSD),1.92 (2.02),ug/g,Table 1
+O'Flaherty/Sweeney,Modeled bone Pb GM (GSD),10.07 (1.98),ug/g,Table 1
+Leggett 1993,Modeled bone Pb GM (GSD),4.40 (1.93),ug/g,Table 1
+Leggett+,Fitted daily lead uptake GM (GSD),19.01 (2.33),ug/day,Table 1
+O'Flaherty/Sweeney,Fitted daily lead uptake GM (GSD),21.70 (2.28),ug/day,Table 1
+Included (n=299) vs Excluded (n=81),Median tenure / BPb GM / NAG GM,7.7 vs 0.9 y / 11.56 vs 9.66 / 2.82 vs 2.42,mixed,Table S1C
+Paired +/-30d (n=59),Log-scale Pearson r / Lin's CCC,0.920 / 0.916,unitless,Table S1A
+2026 Research BPb (n=290),Log RMSE: Last Prior vs Leggett+ / O'Flaherty / L93,0.314 vs 0.366 / 0.358 / 0.357,log-unit,Table S1B
+2026 Research BPb (n=290),Mean log bias (%): Leggett+ / O'Flaherty / L93,+6.3% / +7.7% / +4.7%,percent,Table S1B
+2026 Research BPb (n=290),Predictive calibration slope (ln obs ~ ln pred): L+ / OF / L93,0.790 / 0.797 / 0.798,unitless,Table S1B
+Leggett+,Within-workplace urinary NAG beta (CR2 95% CI; WCB p),+0.245 (+0.106 to +0.384; 0.0015),SD/IQR,Table 2
+O'Flaherty/Sweeney,Within-workplace urinary NAG beta (CR2 95% CI; WCB p),+0.250 (+0.064 to +0.435; 0.0080),SD/IQR,Table 2
+Leggett 1993,Within-workplace urinary NAG beta (CR2 95% CI; WCB p),+0.285 (+0.132 to +0.437; 0.0025),SD/IQR,Table 2
+Leggett+,Joint current-BPb adjusted NAG beta n=267 (CR2 95% CI; WCB p),+0.126 (-0.161 to +0.414; 0.333),SD/IQR,Table S2B
+O'Flaherty/Sweeney,Joint current-BPb adjusted NAG beta n=267 (CR2 95% CI; WCB p),+0.143 (-0.117 to +0.403; 0.246),SD/IQR,Table S2B
+CBLI_career,Within-workplace urinary NAG beta (WCB p; within-site VIF on +tenure),+0.203 (0.0335; VIF 3.52),SD/IQR,Table 3A
+Leggett+,1-residual-SD BMD / BMDL / BMDU,5.684 / 3.732 / 9.323,ug/g,Table 3B
+O'Flaherty/Sweeney,1-residual-SD BMD / BMDL / BMDU,30.805 / 20.461 / 49.142,ug/g,Table 3B
+Leggett 1993,1-residual-SD BMD / BMDL / BMDU,11.202 / 7.484 / 17.545,ug/g,Table 3B
+Leggett+,35-y end-of-exposure [period-mean] BPb (ages 25-60),13.70 [13.39],ug/dL,Table 3B
+O'Flaherty/Sweeney,35-y end-of-exposure [period-mean] BPb (ages 25-60),15.22 [13.18],ug/dL,Table 3B
+Leggett 1993,35-y end-of-exposure [period-mean] BPb (ages 25-60),11.01 [10.46],ug/dL,Table 3B
+Leggett+,45-y ages 20-65 (U.S. OSHA) end [period-mean] BPb,11.95 [11.70],ug/dL,Table 3B
+Leggett+,45-y ages 25-70 (same hire age) end [period-mean] BPb,11.87 [11.64],ug/dL,Table 3B
+O'Flaherty/Sweeney,45-y ages 20-65 (U.S. OSHA) end [period-mean] BPb,14.59 [12.69],ug/dL,Table 3B
+O'Flaherty/Sweeney,45-y ages 25-70 (same hire age) end [period-mean] BPb,14.57 [12.72],ug/dL,Table 3B
+Leggett 1993,45-y ages 20-65 (U.S. OSHA) end [period-mean] BPb,10.03 [9.54],ug/dL,Table 3B
+Leggett+,0.5 residual SD 35-y end BPb,7.64,ug/dL,Table 3B
+O'Flaherty/Sweeney,0.5 residual SD 35-y end BPb,8.08,ug/dL,Table 3B
+Leggett+,5% and 10% GM relative increase [log1p] 35-y end BPb,1.74 / 3.43,ug/dL,Table 3B
+O'Flaherty/Sweeney,5% and 10% GM relative increase [log1p] 35-y end BPb,1.78 / 3.47,ug/dL,Table 3B
+Cross-model inverse check (35-y),L+ BMDL->OF vs OF BMDL->L+ (13.5x divergence),3.04 vs 41.10,ug/dL,Table 3B
+Unified n=275 Site-FE+Cluster,35-y end [period-mean] BPb: Leggett+ / O'Flaherty,16.44 [16.09] / 17.43 [15.12],ug/dL,Table 3B
+CBLI_career,Model-free 35-y period average (409.0 / 35),11.69,ug/dL,Table 3B
+O'Flaherty/Sweeney,Common n=290 cortical-to-BPb arithmetic-mean ratio (12.74 / 13.53),0.942,unitless,Table S6E
+Leggett+,Common n=290 cortical-to-BPb arithmetic-mean ratio (1.48 / 13.53),0.109,unitless,Table S6E

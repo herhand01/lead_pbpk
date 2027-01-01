@@ -40,7 +40,8 @@ NBOOT        <- 1000L
 SEED         <- 20261017L
 
 pkgs <- c("deSolve", "openxlsx", "parallel", "nlme", "sandwich", "lmtest", "clubSandwich")
-for (p in pkgs) if (!requireNamespace(p, quietly = TRUE)) try(install.packages(p), silent = TRUE)
+miss_pkgs <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss_pkgs)) stop("Missing required R packages: ", paste(miss_pkgs, collapse = ", "), ". Please install them manually before running this script.")
 suppressPackageStartupMessages({
   library(deSolve); library(openxlsx); library(parallel)
   library(nlme);    library(sandwich); library(lmtest)
@@ -179,7 +180,7 @@ fit_one_v10 <- function(kind, mode_L, p, ob, ob26, hh, bgc,
       list(s = s, bl = as.numeric(bl), t = s[, "time"])
     }
   } else {
-    hf <- of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex == 1) 0.452 else 0.410)
+    hf <- of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex == 1) 0.46 else 0.410)
     m  <- oflaherty_new(p$sex, p$wt, z$a0, hct_fn = hf, params = of_params)
     run_s <- function(I_occ, te_use) {
       s <- of_run_fast(m, make_f(I_occ), max(te_use) + 1.0, t_eval = te_use)
@@ -459,7 +460,7 @@ val_one <- function(lbl, mod, obs_v, pred_v) {
     검증자료 = lbl, 모형 = mod, n = sum(ok),
     로그편의 = round(mean(d), 4), 편의_pct = round(100 * (exp(mean(d)) - 1), 2),
     로그RMSE = round(sqrt(mean(d^2)), 4), log_r = round(cor(lo, lp), 4),
-    보정기울기 = round(unname(coef(lm(lp ~ lo))[2]), 3),
+    보정기울기 = round(unname(coef(lm(lo ~ lp))[2]), 3),
     일치1.5배_건 = w15, 일치1.5배_pct = round(100 * w15 / sum(ok), 1),
     일치2.0배_건 = w20, 일치2.0배_pct = round(100 * w20 / sum(ok), 1),
     비고 = "", stringsAsFactors = FALSE
@@ -706,11 +707,24 @@ s4_b <- rbind(s4_b, data.frame(
   혈중납_35y = round(c(rl45$bpb, ro45$bpb, r945$bpb), 2),
   세부내용 = "근속 45.0년 (남 70kg, 만 20세 입사-65세, U.S. OSHA 관행)", stringsAsFactors = FALSE
 ))
+rl45s <- rev_v10("L", r0_Lp$bmdl, "bone", 45.0, 1, 70.0, "leggett_plus", hire_age = 25.0)
+ro45s <- rev_v10("O", r0_Of$bmdl, "bone", 45.0, 1, 70.0, hire_age = 25.0)
+r945s <- rev_v10("L", r0_L93$bmdl,"bone", 45.0, 1, 70.0, "leggett_1993", hire_age = 25.0)
+s4_b <- rbind(s4_b, data.frame(
+  구분 = "4B_근속역산", 항목 = "45.0년 (동일입사 25-70세)",
+  모형 = c("Leggett+", "O'Flaherty 2000", "Leggett 1993"), n = r0_Lp$n,
+  BMD  = round(c(r0_Lp$bmd, r0_Of$bmd, r0_L93$bmd), 3),
+  BMDL = round(c(r0_Lp$bmdl, r0_Of$bmdl, r0_L93$bmdl), 3),
+  BMDU = round(c(r0_Lp$bmdu, r0_Of$bmdu, r0_L93$bmdu), 3),
+  흡수량_35y = round(c(rl45s$I, ro45s$I, r945s$I), 2),
+  혈중납_35y = round(c(rl45s$bpb, ro45s$bpb, r945s$bpb), 2),
+  세부내용 = "근속 45.0년 (남 70kg, 만 25세 입사-70세, 동일 입사연령 비교)", stringsAsFactors = FALSE
+))
 
 # 4C. BMR 4종
 bmr_specs <- list(
-  list("5% 상대변화 (EFSA 기본)", list("rel", 0.05)),
-  list("10% 상대변화",            list("rel", 0.10)),
+  list("5% 상대변화 [log1p(0.05)]",  list("rel_log", 0.05)),
+  list("10% 상대변화 [log1p(0.10)]", list("rel_log", 0.10)),
   list("0.5 SD",                  list("sd",  0.50)),
   list("1.0 SD (주 분석)",        list("sd",  1.00))
 )
@@ -735,11 +749,15 @@ boot4_v10 <- function(bv, mlbl, kind, mode_L) {
   df <- A_V10[k, , drop = FALSE]; df$site_f <- factor(df$site)
   f0 <- as.formula(paste("ln_nag ~", bv, "+", paste(BMD_CVU, collapse = "+")))
   f1 <- as.formula(paste("ln_nag ~", bv, "+", paste(BMD_CVU, collapse = "+"), "+ site_f"))
+  ceil <- 1.5 * max(df[[bv]], na.rm = TRUE)
   cb <- function(d_b, fe) {
+    if (fe) d_b$site_f <- droplevels(factor(d_b$site))
     ft <- tryCatch(lm(if (fe) f1 else f0, data = d_b), error = function(e) NULL)
-    if (is.null(ft)) return(NA_real_)
-    b1 <- coef(ft)[[bv]]; if (is.na(b1) || b1 <= 0) return(NA_real_)
-    summary(ft)$sigma / b1
+    if (is.null(ft)) return(Inf)
+    b1 <- tryCatch(coef(ft)[[bv]], error = function(e) NA_real_)
+    if (!is.finite(b1) || b1 <= 0) return(Inf)
+    val <- summary(ft)$sigma / b1
+    if (!is.finite(val) || val <= 0 || val > ceil) Inf else val
   }
   sites <- unique(df$site); by_s <- split(seq_len(nrow(df)), df$site)
   modes <- list(c("indiv","① 개인 부트스트랩 (기본)"), c("cluster","② 18개 사업장 군집 부트스트랩"),
@@ -753,7 +771,7 @@ boot4_v10 <- function(bv, mlbl, kind, mode_L) {
       vs[b] <- cb(df[ix, , drop = FALSE], md[1] == "fe_cluster")
     }
     vok <- vs[is.finite(vs) & vs > 0]
-    b0 <- cb(df, md[1] == "fe_cluster"); bl <- unname(quantile(vok, 0.05)); bu <- unname(quantile(vok, 0.95))
+    b0 <- cb(df, md[1] == "fe_cluster"); bl <- pct_boot(vs, 5); bu <- pct_boot(vs, 95)
     rv <- rev_v10(kind, bl, "bone", 35.0, 1, 70.0, mode_L)
     data.frame(구분 = "4D_부트스트랩4종", 항목 = md[2], 모형 = mlbl, n = nrow(df),
                BMD = round(b0, 3), BMDL = round(bl, 3), BMDU = round(bu, 3),
@@ -845,8 +863,14 @@ s5_list[[6]] <- eval_s5(A_V10[A_V10$n_obs >= 3L, ], "⑥ 기록 건수 제한: �
 s5_list[[7]] <- eval_s5(A_V10[A_V10$n_obs >= 4L, ], "⑦ 기록 건수 제한: ≥4건")
 s5_list[[8]] <- eval_s5(A_V10[!A_V10$pre_hire_6m,  ], sprintf("⑧ 전직 노출 제외: 입사 6개월 전(%d명) 제외", sum(A_V10$pre_hire_6m)))
 s5_list[[9]] <- eval_s5(A_V10[!A_V10$pre_hire_any, ], sprintf("⑨ 전직 노출 제외: 입사 전 기록 전원(%d명) 제외", sum(A_V10$pre_hire_any)))
-s5_list[[10]] <- eval_s5(A_V10[!(A_V10$sid %in% c("HCJ-30","HCJ-24")), ], "⑩ 킬레이션 강한 의심 2명 제외")
-s5_list[[11]] <- eval_s5(A_V10[!(A_V10$sid %in% c("HCJ-30","HCJ-24","KS-02","HCD-46")), ], "⑪ 킬레이션 의심 전체 4명 제외")
+# Exclusion of suspected chelation cases via de-identified dataset flag column
+# (flag_chelation_susp: 2 = strong suspicion [n=2], 1 = possible suspicion [n=2], 0 = none)
+if ("flag_chelation_susp" %in% names(A_V10)) {
+  s5_list[[10]] <- eval_s5(A_V10[is.na(A_V10$flag_chelation_susp) | A_V10$flag_chelation_susp < 2L, ], "⑩ 킬레이션 강한 의심 2명 제외")
+  s5_list[[11]] <- eval_s5(A_V10[is.na(A_V10$flag_chelation_susp) | A_V10$flag_chelation_susp < 1L, ], "⑪ 킬레이션 의심 전체 4명 제외")
+} else {
+  message("Note: flag_chelation_susp column not present in dataset; skipping suspected-chelation sensitivity rows.")
+}
 
 ep_cd_ln <- EP_NAG; ep_cd_ln$cov <- c(BMD_CVU, "ln_cd")
 ep_cd_li <- EP_NAG; ep_cd_li$cov <- c(BMD_CVU, "b_cd")

@@ -33,7 +33,7 @@ of_P_orig <- list(
 )
 
 # Piecewise-linear hematocrit interpolator (falls back to sex-specific default)
-of_make_hct_fn <- function(t_vec, v_vec, default_hct = 0.452) {
+of_make_hct_fn <- function(t_vec, v_vec, default_hct = 0.46) {
   if (is.null(t_vec) || length(t_vec) == 0L || is.null(v_vec) || length(v_vec) == 0L) {
     force(default_hct)
     return(function(t) default_hct)
@@ -74,7 +74,7 @@ oflaherty_new <- function(sex = 1, weight = 70.0, age_yr = 20.0,
   if (!is.null(params)) {
     for (k in intersect(names(params), names(p))) p[[k]] <- params[[k]]
   }
-  default_hct <- if (!is.null(hct)) hct else if (sex == 1) 0.452 else 0.410
+  default_hct <- if (!is.null(hct)) hct else if (sex == 1) 0.46 else 0.410
   if (is.null(hct_fn)) {
     hct_fn <- of_make_hct_fn(numeric(0), numeric(0), default_hct)
   }

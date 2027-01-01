@@ -42,7 +42,8 @@ N_WCB <- 2000L
 SEED  <- 20261017L
 
 pkgs <- c("deSolve", "openxlsx", "sandwich", "lmtest", "clubSandwich")
-for (p in pkgs) if (!requireNamespace(p, quietly = TRUE)) try(install.packages(p), silent = TRUE)
+miss_pkgs <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss_pkgs)) stop("Missing required R packages: ", paste(miss_pkgs, collapse = ", "), ". Please install them manually before running this script.")
 has_club <- requireNamespace("clubSandwich", quietly = TRUE)
 
 suppressPackageStartupMessages({
@@ -369,13 +370,17 @@ run_tenure_sens <- function(xv, mlbl, kd, ml) {
     slbl <- st[[1]]; cov_m <- st[[2]]; cov_b <- st[[3]]
     w <- eval_within_cluster(A_V10, "ln_nag", xv, cov_m)
 
-    # VIF & exposure-tenure correlation on BMD sample
+    # Within-site VIF (n=275, 16 sites with n>=4, site-demeaned) & pooled VIF (n=280)
     k_ok <- !is.na(A_V10$ln_nag) & !is.na(A_V10[[xv]])
     for (cc in cov_b) k_ok <- k_ok & !is.na(A_V10[[cc]])
     df_b <- A_V10[k_ok, , drop = FALSE]
     r_ten <- cor(df_b[[xv]], df_b$tenure_yr)
-    f_vif <- lm(as.formula(paste(xv, "~", paste(cov_b, collapse = " + "))), data = df_b)
-    vif_x <- 1.0 / max(1.0 - summary(f_vif)$r.squared, 1e-6)
+    cnt_s <- table(A_V10$site)
+    k_wi  <- k_ok & !is.na(A_V10$site) & (as.integer(cnt_s[A_V10$site]) >= 4L)
+    df_w  <- A_V10[k_wi, , drop = FALSE]; df_w$site_f <- factor(df_w$site)
+    fx_wi <- resid(lm(as.formula(paste(xv, "~ site_f")), data = df_w))
+    Zc_wi <- sapply(cov_b, function(cc) resid(lm(as.formula(paste(cc, "~ site_f")), data = df_w)))
+    vif_x <- 1.0 / max(1.0 - summary(lm(fx_wi ~ Zc_wi))$r.squared, 1e-6)
 
     ep_t <- EP_NAG; ep_t$cov <- cov_b
     ex_t <- list(id = xv, name = mlbl, var = xv, restrict = "fit")

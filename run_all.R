@@ -1,7 +1,7 @@
 # ==============================================================================
 # run_all.R - Master Pipeline Orchestrator
-#   "Reconstructed Skeletal Lead Burden, Urinary N-Acetyl-beta-D-Glucosaminidase,
-#    and Model-Derived Candidate Blood Lead Levels in South Korean Lead Workers"
+#   "Modeled Bone Lead, Urinary N-Acetyl-beta-D-Glucosaminidase, and Simulated
+#    Blood Lead Concentrations in South Korean Lead Workers"
 #
 #   Usage:
 #     1) Set your R working directory to the repository root (folder containing R/).
@@ -34,7 +34,7 @@ has_private_data <- all(file.exists(c(
 
 if (has_private_data) {
   cat("\n[FULL COHORT MODE] Restricted study inputs detected in data/.\n")
-  cat("Executing consolidated final pipeline (Scripts 01 through 06)...\n\n")
+  cat("Executing consolidated final pipeline (Scripts 01 through 07)...\n\n")
 
   dir.create("intermediate", showWarnings = FALSE, recursive = TRUE)
   dir.create("outputs",      showWarnings = FALSE, recursive = TRUE)
@@ -45,6 +45,7 @@ if (has_private_data) {
   source("scripts/04_cross_inverse_naive_me_fig3_4.R",    encoding = "UTF-8")
   source("scripts/05_me_1000boot_and_external_bmr.R",     encoding = "UTF-8")
   source("scripts/06_cbli_cd_tenure_survival.R",          encoding = "UTF-8")
+  source("scripts/07_supplementary_audit_tables.R",       encoding = "UTF-8")
 
   # Assemble unified final figures directory
   fin_dir <- file.path("outputs", "figures_final")

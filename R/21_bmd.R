@@ -27,6 +27,7 @@ bmr_abs <- function(spec, fit, sig0) {
   k <- spec[[1]]; v <- as.numeric(spec[[2]])
   if (k == "sd")  return(v*(if (SD_MODE == "model") fit$sigma else sig0))
   if (k == "abs") return(v)
+  if (k == "rel_log") return(log1p(v))  # Relative GM increase on ln-scale outcome
   if (k == "rel") { m <- fit$mu0
     if (!is.finite(m) || abs(m) < 1e-6) return(NaN)
     return(if (m > 0) v*m else NaN) }

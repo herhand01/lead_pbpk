@@ -71,26 +71,32 @@ leggett_new <- function(sex = 1, weight = 70.0, age_yr = 40.0,
     # Override only explicitly matched parameter keys
     for (k in intersect(names(params), names(p))) p[[k]] <- params[[k]]
   }
-  # Sex-specific blood volume (Leggett 1993 / OEHHA: male 0.07425 L/kg [73 kg = 5.42 L], female 0.065 L/kg)
-  blood_L <- if (p$mode == "leggett_plus") {
-    (if (sex == 1) 0.07425 else 0.065) * weight
-  } else {
-    (if (sex == 1) 0.077 else 0.065) * weight
-  }
+  # Sex-specific blood volume:
+  #   Male  : 0.07425 L/kg (OEHHA parta.m 0.7425 dL/kg [73 kg = 5.42 L]; ICRP 23: 5.2 L / 70 kg = 0.0743)
+  #   Female: 0.06500 L/kg (ICRP Publication 89 reference adult female: 3.9 L / 60 kg = 0.0650 L/kg)
+  blood_L <- (if (sex == 1) 0.07425 else 0.065) * weight
   if (is.null(hct)) hct <- if (sex == 1) 0.452 else 0.410
   rbc_dL <- blood_L * hct * 10.0
+  # OEHHA (2013/2015) MATLAB parta.m line 75: Sat = rbc_sat * (73/BW) * (0.3802/HCT)
+  # Preserves fixed total RBC saturation capacity (~5,564 ug for male) across BW & Hct
+  rbc_sat_eff <- if (p$mode == "leggett_plus") {
+    p$rbc_sat * (73.0 / weight) * (0.3802 / hct)
+  } else {
+    p$rbc_sat
+  }
   list(sex = sex, wt = weight, age0 = age_yr, mode = p$mode, p = p,
        blood_L = blood_L, hct = hct,
-       plasma_L = blood_L * (1.0 - hct),
+       plasma_L = if (p$mode == "leggett_plus") blood_L * 0.55 else blood_L * (1.0 - hct),
        rbc_dL = rbc_dL,
-       rbc_cap_ug = p$rbc_sat * rbc_dL)
+       rbc_sat_eff = rbc_sat_eff,
+       rbc_cap_ug = rbc_sat_eff * rbc_dL)
 }
 
 leg_deriv <- function(t, y, parms) {
   m <- parms$m; intake <- parms$intake; p <- m$p; I <- parms$idx
   rbc_conc <- y[I$RBC] / m$rbc_dL
   if (rbc_conc > p$rbc_thresh) {
-    frac <- max(0.0, 1.0 - (rbc_conc - p$rbc_thresh) / (p$rbc_sat - p$rbc_thresh))
+    frac <- max(0.0, 1.0 - (rbc_conc - p$rbc_thresh) / (m$rbc_sat_eff - p$rbc_thresh))
     sf <- p$rbc_dep * (frac ^ p$rbc_pow)
   } else {
     sf <- p$rbc_dep

@@ -5,9 +5,9 @@
 #   [목적]
 #     1) Table S7 (노출측정오차 2단계 전파 & SIMEX):
 #        - 부트스트랩을 1,000회 + 주 분석 엔진(fit_cont + pct_boot + 공식 rev_intake_for)으로
-#          완전 통일해 기준선을 주 분석 정전값(13.37 / 14.96 µg/dL)과 100% 일치시킴
+#          완전 통일 (30일 간격 격자 기준선 13.70 / 15.23 µg/dL; 정확 t_end 격자 13.70 / 15.22 µg/dL과 <=0.01 차이)
 #        - 2차 심사의견 요청: 상관오차 상한 시나리오(√n 축소 없음: σ_lnB = c_err × 0.25)
-#          및 상관오차 상한 SIMEX 추가 (기존 EHP_04 ODE 보정 계수 c_err = 1.070 / 0.981 사용)
+#          및 상관오차 상한 SIMEX 추가 (기존 EHP_04 ODE 보정 계수 c_err = 1.093 / 0.980 사용)
 #     2) Table S4D (외부 고정 BMR 동일 수준 정렬):
 #        - Hybrid 5% / 10% ER과 1:1 대조할 수 있도록 이분형 로지스틱 5% ER 신규 추가
 #        - 모형별 Q1 P95 절단값(IU/g Cr), 초과 사례 수(k/280), 기준확률(p0) 개별 출력
@@ -32,11 +32,12 @@ NBOOT <- 1000L
 SEED  <- 20261017L
 
 # EHP_04 24명 실제 ODE 캘리브레이션 결과(outputs/04_cross_inverse_naive_me.xlsx Sheet 6)
-C_ERR_L <- 1.070
-C_ERR_O <- 0.981
+C_ERR_L <- if (exists("c_err_L") && is.finite(c_err_L)) as.numeric(c_err_L) else 1.093
+C_ERR_O <- if (exists("c_err_O") && is.finite(c_err_O)) as.numeric(c_err_O) else 0.980
 
 pkgs <- c("deSolve", "openxlsx")
-for (p in pkgs) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
+miss_pkgs <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss_pkgs)) stop("Missing required R packages: ", paste(miss_pkgs, collapse = ", "), ". Please install them manually before running this script.")
 suppressPackageStartupMessages({
   library(deSolve); library(openxlsx)
 })

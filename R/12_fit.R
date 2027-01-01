@@ -29,7 +29,7 @@ pdate <- function(s) {
 .num <- function(s) suppressWarnings(as.numeric(trimws(as.character(s))))
 
 # Load historical surveillance BPb, hematocrit, and participant baseline tables
-fit_load <- function(HISTORY, BASE, fit_min=2016L, fit_max=2025L) {
+fit_load <- function(HISTORY, BASE, fit_min=2016L, fit_max=2025L, hct_max=fit_max) {
   h <- read.csv(HISTORY, colClasses="character", check.names=FALSE, encoding="UTF-8")
   d <- pdate(h$date1); b <- .num(h$pbb); yy <- as.integer(.num(h$year))
   ok <- !is.na(d) & !is.na(b) & b > 0 & !is.na(yy)
@@ -40,9 +40,10 @@ fit_load <- function(HISTORY, BASE, fit_min=2016L, fit_max=2025L) {
     split(data.frame(d=d[sel][o], y=b[sel][o]), h$subj_id[sel][o])
   }
   obs <- mk(fx); obs26 <- mk(up)
-  # Observed hematocrit records (unrestricted by year)
+  # Observed hematocrit records (restricted to year <= hct_max by default)
   hc <- .num(h$hct)/100
   sel <- !is.na(d) & !is.na(hc) & hc > 0.20 & hc < 0.65
+  if (!is.null(hct_max)) sel <- sel & !is.na(yy) & yy <= hct_max
   o <- order(h$subj_id[sel], d[sel])
   hct <- split(data.frame(d=d[sel][o], h=hc[sel][o]), h$subj_id[sel][o])
 
@@ -137,7 +138,7 @@ fit_subject <- function(sid, D, LP=NULL) {
   extra <- c(if (!is.na(z$t_sv)) z$t_sv else NULL, z$t26)
   for (kind in c("L", "O")) {
     hf <- if (kind == "O")
-            of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex == 1) 0.452 else 0.410) else NULL
+            of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex == 1) 0.46 else 0.41) else NULL
     I <- fit_one(kind, p$sex, p$wt, z$a0, z$t_hire, z$t_obs, z$y, LP, hf)
     r <- fit_predict(kind, p$sex, p$wt, z$a0, z$t_hire, z$t_obs, I,
                      if (length(extra)) extra else NULL, LP, hf)

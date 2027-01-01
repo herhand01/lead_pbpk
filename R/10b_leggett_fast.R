@@ -8,7 +8,7 @@ leg_make_deriv <- function(m, intake) {
   k_evf <- p$k_evf; k_rbc <- p$k_rbc; k_pb <- p$k_pb; k_urb <- p$k_urb; k_si <- p$k_si
   k_ts <- p$k_ts; k_cs <- p$k_cs; k_liv1 <- p$k_liv1; k_kidu <- p$k_kidu; k_kido <- p$k_kido
   k_st0 <- p$k_st0; k_st1 <- p$k_st1; k_st2 <- p$k_st2; k_brain <- p$k_brain; k_sweat <- p$k_sweat
-  rbc_dep <- p$rbc_dep; rbc_thresh <- p$rbc_thresh; rbc_sat <- p$rbc_sat; rbc_pow <- p$rbc_pow
+  rbc_dep <- p$rbc_dep; rbc_thresh <- p$rbc_thresh; rbc_sat <- if (!is.null(m$rbc_sat_eff)) m$rbc_sat_eff else p$rbc_sat; rbc_pow <- p$rbc_pow
   inv_span <- 1.0 / (rbc_sat - rbc_thresh); inv_1mdep <- 1.0 / (1.0 - rbc_dep)
   ucl <- p$ucl; use_cu <- isTRUE(p$use_oehha_cu); cu_coef <- (1.0 - ucl) / (1.828 * 15.0)
   rbc_dL <- m$rbc_dL

@@ -38,7 +38,8 @@ SEED_T2O  <- 20261104L
 DPI       <- 300
 
 pkgs <- c("deSolve", "openxlsx", "parallel", "ggplot2", "patchwork", "scales")
-for (p in pkgs) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
+miss_pkgs <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss_pkgs)) stop("Missing required R packages: ", paste(miss_pkgs, collapse = ", "), ". Please install them manually before running this script.")
 has_ragg <- requireNamespace("ragg", quietly = TRUE)
 suppressPackageStartupMessages({
   library(deSolve); library(openxlsx); library(parallel)
@@ -289,7 +290,7 @@ worker_T1_O <- function(row_i) {
   ratios <- numeric(length(rep_info)); gr <- (sqrt(5)-1)/2
   for (j in seq_along(rep_info)) {
     ri <- rep_info[[j]]
-    hf <- of_make_hct_fn_fast(ri$hct_t, ri$hct_v, if (ri$sex == 1) 0.452 else 0.410)
+    hf <- of_make_hct_fn_fast(ri$hct_t, ri$hct_v, if (ri$sex == 1) 0.46 else 0.410)
     sse <- function(Iv) { pr <- pred_O(ri, Iv, hf); sum((log(pmax(pr$bl[match(ri$t_obs,pr$t)],1e-3)) - log(ri$y))^2) }
     a <- log(0.3); b <- log(2000.0); cc <- b-gr*(b-a); dd <- a+gr*(b-a); fc <- sse(exp(cc)); fd <- sse(exp(dd))
     for (it in 1:28) {

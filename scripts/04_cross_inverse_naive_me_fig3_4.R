@@ -49,7 +49,8 @@ SEED  <- 20261017L
 DPI   <- 300
 
 pkgs <- c("deSolve", "openxlsx", "parallel", "ggplot2", "patchwork", "scales")
-for (p in pkgs) if (!requireNamespace(p, quietly = TRUE)) try(install.packages(p), silent = TRUE)
+miss_pkgs <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss_pkgs)) stop("Missing required R packages: ", paste(miss_pkgs, collapse = ", "), ". Please install them manually before running this script.")
 has_ragg <- requireNamespace("ragg", quietly = TRUE)
 
 suppressPackageStartupMessages({
@@ -354,7 +355,7 @@ sur_res <- tryCatch({
     ratO <- setNames(numeric(length(sids_u)), sids_u)
     for (s in sids_u) {
       ri <- u_info[[s]]
-      hf <- of_make_hct_fn_fast(ri$hct_t, ri$hct_v, if (ri$sex==1) 0.452 else 0.410)
+      hf <- of_make_hct_fn_fast(ri$hct_t, ri$hct_v, if (ri$sex==1) 0.46 else 0.410)
       predO <- function(Iv, ext=NULL) {
         f_in <- function(t) { cy <- ri$start_yr + t/Y; if (t < ri$t_hire) kr_bg_blood_yr(cy)*(dO$bg_blood/1.5)*bgsO else if (cy < 2013) Iv*pre2013_occ_ratio(cy) else Iv }
         te <- sort(unique(c(ri$t_obs, ext))); m <- oflaherty_new(ri$sex, ri$wt, ri$a0, hct_fn=hf, params=op)
@@ -684,7 +685,7 @@ cal_rows <- tryCatch({
     gr <- (sqrt(5) - 1) / 2
 
     mL <- leggett_new(p$sex, p$wt, z$a0, mode = "leggett_plus")
-    hf <- of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex == 1) 0.452 else 0.410)
+    hf <- of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex == 1) 0.46 else 0.410)
     mO <- oflaherty_new(p$sex, p$wt, z$a0, hct_fn = hf)
 
     set.seed(1000L + idx_s)

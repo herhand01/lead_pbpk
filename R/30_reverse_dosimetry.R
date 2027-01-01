@@ -1,8 +1,8 @@
 # ==============================================================================
 # R/30_reverse_dosimetry.R
-#   Consistent forward-inverse reverse dosimetry for published adult PBPK models
+#   Model-based reverse dosimetry for published adult PBPK models
 #   Reference worker: male, 70 kg, initialized at age 20 y, background 1.5 ug/dL
-#   Target bone/blood Pb -> steady-state intake -> equivalent BPb via geometric
+#   Target bone/blood Pb -> constant daily systemic uptake -> end & mean BPb via
 #   bisection (60 iterations, convergence b/a < 1.001).
 # ==============================================================================
 rev_career <- function(kind, I, hire_age=25.0, end_age=60.0, sex=1, wt=70.0,
@@ -11,7 +11,7 @@ rev_career <- function(kind, I, hire_age=25.0, end_age=60.0, sex=1, wt=70.0,
   t_end  <- (end_age  - start_age)*Y
   bg <- BG[[kind]]
   f <- function(t) if (t < t_hire) bg else I
-  te <- seq(0, t_end + 1.0, by=30.0)
+  te <- sort(unique(c(seq(0, t_end, by=30.0), t_hire, t_end)))
   if (kind == "L") {
     m <- leggett_new(sex, wt, start_age, params=LP)
     s <- leg_run_fast(m, f, t_end + 1.0, t_eval=te)
@@ -60,4 +60,11 @@ rev_blood_at <- function(kind, I, yrs_exposed, hire_age=25.0, sex=1, wt=70.0, LP
 rev_bone_at <- function(kind, I, yrs_exposed, hire_age=25.0, sex=1, wt=70.0, LP=NULL) {
   r <- rev_career(kind, I, hire_age, hire_age+yrs_exposed, sex, wt, LP=LP)
   .interp1(yrs_exposed, r$yrs, r$tot)
+}
+
+rev_blood_mean <- function(kind, I, yrs_exposed, hire_age=25.0, sex=1, wt=70.0, LP=NULL) {
+  r <- rev_career(kind, I, hire_age, hire_age+yrs_exposed, sex, wt, LP=LP)
+  sel <- r$yrs >= -1e-9 & r$yrs <= yrs_exposed + 1e-9
+  ys <- r$yrs[sel]; bs <- r$bl[sel]
+  sum(0.5 * (bs[-length(bs)] + bs[-1L]) * diff(ys)) / (ys[length(ys)] - ys[1L])
 }

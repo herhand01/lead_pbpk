@@ -46,7 +46,8 @@ DPI   <- 300
 
 pkgs <- c("deSolve", "openxlsx", "parallel", "ggplot2", "patchwork", "scales",
           "sandwich", "lmtest", "clubSandwich")
-for (p in pkgs) if (!requireNamespace(p, quietly = TRUE)) try(install.packages(p), silent = TRUE)
+miss_pkgs <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss_pkgs)) stop("Missing required R packages: ", paste(miss_pkgs, collapse = ", "), ". Please install them manually before running this script.")
 has_ragg <- requireNamespace("ragg", quietly = TRUE)
 has_club <- requireNamespace("clubSandwich", quietly = TRUE)
 
@@ -223,7 +224,7 @@ fit_twoseg_one <- function(kind, p, ob, hh, bgc, I_init) {
   if (kind == "L") {
     m <- leggett_new(p$sex, p$wt, z$a0, mode = "leggett_plus")
   } else {
-    hf <- of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex == 1) 0.452 else 0.410)
+    hf <- of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex == 1) 0.46 else 0.410)
     m  <- oflaherty_new(p$sex, p$wt, z$a0, hct_fn = hf)
   }
 
@@ -285,7 +286,7 @@ fit_posthire_only <- function(kind, p, ob, hh, bgc) {
   if (kind == "L") {
     m <- leggett_new(p$sex, p$wt, z$a0, mode = "leggett_plus")
   } else {
-    hf <- of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex == 1) 0.452 else 0.410)
+    hf <- of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex == 1) 0.46 else 0.410)
     m  <- oflaherty_new(p$sex, p$wt, z$a0, hct_fn = hf)
   }
   run_s <- function(Iv, te_use) {
@@ -413,7 +414,7 @@ leg_make_deriv_stom_leak <- function(m, intake) {
   k_evf <- p$k_evf; k_rbc <- p$k_rbc; k_pb <- p$k_pb; k_urb <- p$k_urb; k_si <- p$k_si
   k_ts <- p$k_ts; k_cs <- p$k_cs; k_liv1 <- p$k_liv1; k_kidu <- p$k_kidu; k_kido <- p$k_kido
   k_st0 <- p$k_st0; k_st1 <- p$k_st1; k_st2 <- p$k_st2; k_brain <- p$k_brain; k_sweat <- p$k_sweat
-  rbc_dep <- p$rbc_dep; rbc_thresh <- p$rbc_thresh; rbc_sat <- p$rbc_sat; rbc_pow <- p$rbc_pow
+  rbc_dep <- p$rbc_dep; rbc_thresh <- p$rbc_thresh; rbc_sat <- if (!is.null(m$rbc_sat_eff)) m$rbc_sat_eff else p$rbc_sat; rbc_pow <- p$rbc_pow
   inv_span <- 1.0 / (rbc_sat - rbc_thresh); inv_1mdep <- 1.0 / (1.0 - rbc_dep)
   ucl <- p$ucl; use_cu <- isTRUE(p$use_oehha_cu); cu_coef <- (1.0 - ucl) / (1.828 * 15.0)
   rbc_dL <- m$rbc_dL
@@ -585,7 +586,7 @@ run_pre85_mode <- function(mode_tag, lbl) {
       te_f <- sort(unique(z$t_obs)); te_a <- sort(unique(c(z$t_obs, t_sv)))
       fit_k <- function(kind, bgc) {
         if (kind == "L") m <- leggett_new(p$sex, p$wt, z$a0, mode = "leggett_plus")
-        else             m <- oflaherty_new(p$sex, p$wt, z$a0, hct_fn = of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex==1) 0.452 else 0.410))
+        else             m <- oflaherty_new(p$sex, p$wt, z$a0, hct_fn = of_make_hct_fn_fast(z$hct_t, z$hct_v, if (p$sex==1) 0.46 else 0.410))
         run_s <- function(Iv, te_u) {
           f_in <- function(t) {
             cy <- s_yr + t / Y
